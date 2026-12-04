@@ -10,7 +10,7 @@
   hdr.insertBefore(nav, hdr.querySelector('.year-badge'));
   nav.querySelector('[data-go]').onclick = () => {
     const go = () => { const el = document.querySelector('.diff-home'); if (el) el.scrollIntoView({ behavior: 'smooth' }); };
-    if (document.querySelector('.diff-home')) go(); else { location.hash = ''; setTimeout(go, 80); }
+    if (document.querySelector('.diff-home')) go(); else { window.App.go(''); setTimeout(go, 80); }
   };
 
   function decorate() {
@@ -36,6 +36,6 @@
     if (grid) grid.insertAdjacentHTML('beforebegin', '<div class="sec-head"><h2>試算工具</h2><p>點進工具開始試算；每個工具都有「計算說明」列出公式與法源。</p></div>');
   }
 
-  window.addEventListener('hashchange', decorate);
+  window.addEventListener('cpa:route', decorate);
   decorate();
 })();

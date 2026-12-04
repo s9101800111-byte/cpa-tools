@@ -96,13 +96,41 @@
     dlg.showModal();
   }
 
-  function route() {
-    const id = decodeURIComponent(location.hash.replace(/^#/, ''));
+  // 換頁。一般網頁用 location.hash；Apps Script 網頁跑在 Google 的 iframe 裡，iframe 的 hash
+  // 不會進瀏覽器「上一頁」，要改用 google.script.history，網址列的 #工具 才會同步、上一頁才有效。
+  const gas = window.google && google.script && google.script.history ? google.script : null;
+  let current = null;
+
+  function show(id) {
+    id = decodeURIComponent(String(id || '').replace(/^#/, ''));
+    if (id === current) return;
+    current = id;
     const t = tools.find((x) => x.id === id);
     if (t) renderTool(t); else renderHome();
     window.scrollTo(0, 0);
+    window.dispatchEvent(new CustomEvent('cpa:route', { detail: id }));
   }
 
-  window.addEventListener('hashchange', route);
-  route();
+  function go(id) {
+    id = String(id || '').replace(/^#/, '');
+    if (!gas) { location.hash = id; return; } // 觸發 hashchange → show
+    if (id !== current) gas.history.push(null, null, id);
+    show(id);
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    go(a.getAttribute('href'));
+  });
+  window.App = { go };
+
+  if (gas) {
+    gas.history.setChangeHandler((e) => show(e.location.hash));
+    gas.url.getLocation((loc) => show(loc.hash));
+  } else {
+    window.addEventListener('hashchange', () => show(location.hash));
+    show(location.hash);
+  }
 })();
