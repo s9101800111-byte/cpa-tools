@@ -39,28 +39,40 @@
     return r.json();
   }
 
-  // 建築師事務所屬執行業務者，不在公司／商業登記裡，g0v 查不到；改查內政部開業登記（data/architects.js，第一次搜尋才載入）
-  let archLoad = null;
-  function loadArchitects() {
-    if (window.ARCHITECTS) return Promise.resolve(window.ARCHITECTS);
-    if (!archLoad) archLoad = new Promise((ok, fail) => {
+  // 建築師、地政士事務所屬執行業務者，不在公司／商業登記裡，g0v 查不到；改查內政部開業登記（第一次搜尋才載入）
+  // 每個檔都是 window[key] = { source, fetched, rows: [[開業證號, 事務所名稱, 所在地, 姓名], ...] }
+  const PRO_SOURCES = [
+    { key: 'ARCHITECTS', file: 'data/architects.js', label: '建築師', org: '內政部國土管理署' },
+    { key: 'LAND_AGENTS', file: 'data/land_agents.js', label: '地政士', org: '內政部地政司' },
+  ];
+  const loading = {};
+  function loadSource(src) {
+    if (window[src.key]) return Promise.resolve(window[src.key]);
+    if (!loading[src.key]) loading[src.key] = new Promise((ok, fail) => {
       const s = document.createElement('script');
-      s.src = 'data/architects.js';
-      s.onload = () => ok(window.ARCHITECTS);
-      s.onerror = () => { archLoad = null; fail(new Error('architects.js 載入失敗')); };
+      s.src = src.file;
+      s.onload = () => ok(window[src.key]);
+      s.onerror = () => { delete loading[src.key]; fail(new Error(src.file + ' 載入失敗')); };
       document.head.appendChild(s);
     });
-    return archLoad;
+    return loading[src.key];
   }
   const norm = (s) => String(s).replace(/\s+/g, '').replace(/臺/g, '台');
 
   window.CompanyAPI = {
-    async searchArchitects(q) {
+    PRO_SOURCES,
+    // 回傳 [{ src, data, list }]，載入失敗的來源略過
+    async searchPros(q) {
       const k = norm(q);
       if (!k) return [];
-      const A = await loadArchitects();
-      return A.rows.filter((r) => norm(r[1]).includes(k) || norm(r[3]) === k)
-        .map(([no, name, addr, person]) => ({ no, name, addr, person }));
+      const got = await Promise.allSettled(PRO_SOURCES.map(loadSource));
+      return PRO_SOURCES.map((src, i) => {
+        if (got[i].status !== 'fulfilled') return null;
+        const data = got[i].value;
+        const list = data.rows.filter((r) => norm(r[1]).includes(k) || norm(r[3]) === k)
+          .map(([no, name, addr, person]) => ({ no, name, addr, person }));
+        return { src, data, list };
+      }).filter((x) => x && x.list.length);
     },
     async show(ubn) {
       const j = await getJSON(`${BASE}/show/${encodeURIComponent(ubn)}`);
@@ -87,12 +99,13 @@ Core.register({
         ['判斷輸入', '剛好 8 位數字 → 當統編查詢；其他 → 當名稱關鍵字搜尋'],
         ['統編查詢', `GET ${R.companyApi}/show/{統編}\n查無資料時，再用統編檢核公式判斷是不是輸入錯誤`],
         ['關鍵字搜尋', `GET ${R.companyApi}/search?q={關鍵字}&page={頁數}\n每頁 10 筆，「載入更多」取下一頁`],
-        ['建築師事務所', '名稱搜尋時同時比對內政部國土管理署「建築師開業登記資訊」（data/architects.js，第一次搜尋才載入）\n比對事務所名稱（含）或建築師姓名（完全相同）；這類事務所屬執行業務者，沒有統編，也不在公司／商業登記內'],
+        ['建築師、地政士事務所', '名稱搜尋時同時比對內政部「建築師開業登記資訊」（data/architects.js）與「地政士開業資料」（data/land_agents.js），第一次搜尋才載入\n比對事務所名稱（含）或本人姓名（完全相同）；這類事務所屬執行業務者，沒有統編，也不在公司／商業登記內\n律師、會計師、技師沒有可下載的全國開業名冊，未收錄'],
         ['資料整理', '公司與行號欄位名稱不同（公司名稱／商業名稱、代表人／負責人），統一成同一種格式再顯示\n狀態含「解散、撤銷、廢止、歇業、停業」時以灰色標籤顯示'],
       ],
       params: [
         ['公司資料 API', R.companyApi, 'companyApi'],
         ['建築師開業登記', 'https://data.gov.tw/dataset/9517（更新：node scripts/update-architects.js）', 'data/architects.js'],
+        ['地政士開業資料', 'https://data.gov.tw/dataset/25111（更新：node scripts/update-land-agents.js）', 'data/land_agents.js'],
         ['官方查詢連結', R.officialCompanySearch, 'officialCompanySearch'],
       ],
       code: [
@@ -118,7 +131,7 @@ Core.register({
         </div>
         <p class="hint" data-status style="margin:8px 0 0">資料來源：g0v 台灣公司資料（彙整自經濟部商工登記公示資料與財政部營業稅籍資料），可能有數日落差，正式用途請至
           <a href="${esc(window.RATES.officialCompanySearch)}" target="_blank" rel="noopener">經濟部商工登記公示資料查詢</a> 核對。
-          建築師事務所另查內政部國土管理署<a href="https://data.gov.tw/dataset/9517" target="_blank" rel="noopener">建築師開業登記資訊</a>。</p>
+          建築師、地政士事務所另查內政部<a href="https://data.gov.tw/dataset/9517" target="_blank" rel="noopener">建築師開業登記資訊</a>、<a href="https://data.gov.tw/dataset/25111" target="_blank" rel="noopener">地政士開業資料</a>。</p>
       </div>
       <div data-results style="margin-top:14px"></div>
       <p class="hidden" data-more-wrap><button class="btn ghost" data-act="more">載入更多</button></p>`;
@@ -146,20 +159,18 @@ Core.register({
         </div>`;
     }
 
-    const ARCH_MAX = 20;
-    function archCard(a) {
-      const kv = [['建築師', a.person], ['開業證號', a.no], ['所在地', a.addr], ['統一編號', '無（執行業務者不辦公司／商業登記）']];
+    const PRO_MAX = 20;
+    function proCard(a, label) {
+      const kv = [[label, a.person], ['開業證號', a.no], ['所在地', a.addr], ['統一編號', '無（執行業務者不辦公司／商業登記）']];
       return `
         <div class="result-card">
-          <h3><span>${esc(a.name)}</span><span class="tag">建築師開業</span></h3>
+          <h3><span>${esc(a.name)}</span><span class="tag">${esc(label)}開業</span></h3>
           <dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         </div>`;
     }
-    function archBlock(list) {
-      if (!list.length) return '';
-      const src = window.ARCHITECTS || {};
-      return `<p class="hint">建築師開業登記 ${list.length.toLocaleString()} 筆（內政部國土管理署開放資料，${esc(src.fetched || '')} 下載）${list.length > ARCH_MAX ? `，只列前 ${ARCH_MAX} 筆，請輸入更完整的名稱` : ''}</p>
-        ${list.slice(0, ARCH_MAX).map(archCard).join('')}`;
+    function proBlock({ src, data, list }) {
+      return `<p class="hint">${esc(src.label)}開業登記 ${list.length.toLocaleString()} 筆（${esc(src.org)}開放資料，${esc(data.fetched || '')} 下載）${list.length > PRO_MAX ? `，只列前 ${PRO_MAX} 筆，請輸入更完整的名稱` : ''}</p>
+        ${list.slice(0, PRO_MAX).map((a) => proCard(a, src.label)).join('')}`;
     }
 
     function status(msg, bad) {
@@ -185,13 +196,13 @@ Core.register({
           return;
         }
         if (!more) {
-          const [g, a] = await Promise.allSettled([API.search(q, page), API.searchArchitects(q)]);
-          const arch = a.status === 'fulfilled' ? a.value : [];
-          if (g.status === 'rejected' && !arch.length) throw g.reason;
+          const [g, p] = await Promise.allSettled([API.search(q, page), API.searchPros(q)]);
+          const pros = p.status === 'fulfilled' ? p.value : [];
+          if (g.status === 'rejected' && !pros.length) throw g.reason;
           const r = g.status === 'fulfilled' ? g.value : { found: 0, items: [] };
           found = r.found;
-          results.innerHTML = archBlock(arch) + (found ? `<p class="hint">公司／商業登記共找到 ${found.toLocaleString()} 筆</p>` : '');
-          if (!r.items.length && !arch.length) return status('查無符合的公司、行號或建築師事務所。');
+          results.innerHTML = pros.map(proBlock).join('') + (found ? `<p class="hint">公司／商業登記共找到 ${found.toLocaleString()} 筆</p>` : '');
+          if (!r.items.length && !pros.length) return status('查無符合的公司、行號、建築師或地政士事務所。');
           results.insertAdjacentHTML('beforeend', r.items.map(card).join(''));
           shown = r.items.length;
           moreWrap.classList.toggle('hidden', shown >= found || !r.items.length);
