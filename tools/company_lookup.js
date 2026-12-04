@@ -115,6 +115,7 @@ Core.register({
       notes: [
         'g0v API 允許瀏覽器直接呼叫，不需自建後端；經濟部 GCIS API 不允許跨網域呼叫，若要改用需自建轉接 API。',
         '資料可能有數日落差，正式用途請至官方網站核對。',
+        '查無結果時列出官方查詢網站（經濟部、財政部稅籍、法務部律師、會計師全聯會、工程會技師），網址在 company_lookup.js 的 OFFICIAL。',
       ],
     };
   },
@@ -177,6 +178,20 @@ Core.register({
       results.innerHTML = `<p class="${bad ? 'bad' : 'hint'}">${esc(msg)}</p>`;
     }
 
+    // 律師、會計師、技師沒有可下載的全國名冊，查無時指向官方查詢網站
+    const OFFICIAL = [
+      ['公司、商業行號', '經濟部商工登記公示資料查詢', window.RATES.officialCompanySearch],
+      ['營業人稅籍（用統編查）', '財政部稅務入口網', 'https://www.etax.nat.gov.tw/etwmain/etw113w1/ban/query'],
+      ['律師、律師事務所', '法務部律師查詢系統', 'https://lawyerbc.moj.gov.tw/'],
+      ['會計師、會計師事務所', '會計師公會全國聯合會 執業入會查詢', 'https://www.roccpa.org.tw/member_search/'],
+      ['技師、技師事務所', '公共工程委員會 技師執業資訊查詢', 'https://www.pcc.gov.tw/content/list?eid=1155'],
+    ];
+    function notFound(msg) {
+      results.innerHTML = `<p class="bad">${esc(msg)}</p>
+        <div class="card"><p class="hint" style="margin:0 0 6px">可以到官方網站再查一次：</p>
+          <ul class="note">${OFFICIAL.map(([who, name, url]) => `<li>${esc(who)}：<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a></li>`).join('')}</ul></div>`;
+    }
+
     async function go(more) {
       const btns = root.querySelectorAll('button');
       if (!more) {
@@ -191,7 +206,7 @@ Core.register({
           const chk = checkUBN(q);
           const c = await API.show(q);
           moreWrap.classList.add('hidden');
-          if (!c) return status(chk.ok ? '查無此統一編號的登記資料。' : `查無資料，且此統編${chk.reason}，請確認是否輸入錯誤。`, true);
+          if (!c) return chk.ok ? notFound('查無此統一編號的登記資料。') : status(`查無資料，且此統編${chk.reason}，請確認是否輸入錯誤。`, true);
           results.innerHTML = card(c);
           return;
         }
@@ -202,7 +217,7 @@ Core.register({
           const r = g.status === 'fulfilled' ? g.value : { found: 0, items: [] };
           found = r.found;
           results.innerHTML = pros.map(proBlock).join('') + (found ? `<p class="hint">公司／商業登記共找到 ${found.toLocaleString()} 筆</p>` : '');
-          if (!r.items.length && !pros.length) return status('查無符合的公司、行號、建築師或地政士事務所。');
+          if (!r.items.length && !pros.length) return notFound('查無符合的公司、行號、建築師或地政士事務所。');
           results.insertAdjacentHTML('beforeend', r.items.map(card).join(''));
           shown = r.items.length;
           moreWrap.classList.toggle('hidden', shown >= found || !r.items.length);

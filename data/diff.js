@@ -59,6 +59,7 @@ window.DIFFS = {
       { kind: 'diff', aspect: '資料來源', orig: '原站自家後端（POST /api/company_lookup，帶該站 CSRF 憑證）', mine: '瀏覽器直接呼叫 g0v 公開 API，不需後端', basis: '—' },
       { kind: 'add', aspect: '建築師事務所', orig: '查不到（執行業務者不在公司／商業登記內）', mine: '名稱搜尋時一併比對內政部建築師開業登記（3,800 餘筆）', basis: '內政部國土管理署 建築師開業登記資訊（data.gov.tw/dataset/9517）' },
       { kind: 'add', aspect: '地政士事務所', orig: '查不到（執行業務者不在公司／商業登記內）', mine: '名稱搜尋時一併比對內政部地政士開業資料（10,000 餘筆）', basis: '內政部地政司 地政士開業資料（data.gov.tw/dataset/25111）' },
+      { kind: 'add', aspect: '查無結果', orig: '只顯示查無資料', mine: '另列經濟部、財政部稅籍、律師、會計師、技師的官方查詢網站', basis: '—' },
     ],
     utils: [
       { kind: 'add', aspect: '工具數量', orig: '6 種', mine: '8 種，多了統編檢核與民國年換算', basis: '—' },
