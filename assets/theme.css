@@ -1,0 +1,114 @@
+/* 主題（參考圖：米白底、大字黑標題＋灰色副句、橄欖綠點綴、細線格線）
+   疊在 style.css 之後；GitHub Pages 與 Apps Script 兩版共用。 */
+:root {
+  --bg: #f3f2ee;
+  --card: #ffffff;
+  --ink: #141414;
+  --muted: #85847e;
+  --line: #e2e0d9;
+  --accent: #4b5a3b;
+  --accent-soft: #e8ebdf;
+  --warn: #9a4d1a;
+  --warn-soft: #f6ece2;
+  --radius: 6px;
+  font-family: "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+}
+body { line-height: 1.65; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* 頁首：細、透明、右側小字導覽 */
+.site-header {
+  max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+  background: transparent; border-bottom: 0; gap: 16px;
+}
+.brand { white-space: nowrap; font-size: .98rem; font-weight: 700; letter-spacing: -0.01em; }
+.top-nav { display: flex; gap: 22px; margin-left: auto; }
+.top-nav a, .top-nav button {
+  font: inherit; font-size: .86rem; color: var(--ink); text-decoration: none;
+  background: none; border: 0; padding: 4px 0; cursor: pointer; white-space: nowrap;
+}
+.top-nav a:hover, .top-nav button:hover { color: var(--accent); }
+.year-badge { background: var(--accent); color: #fff; border-radius: 4px; padding: 4px 12px; font-size: .8rem; }
+
+main { max-width: 1180px; padding: 28px 24px 56px; }
+.site-footer { max-width: 1180px; padding: 20px 24px 36px; border-top: 1px solid var(--line); }
+
+/* 首頁主視覺 */
+.home-intro { margin-bottom: 8px; }
+.hero-title {
+  font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: 1.02; font-weight: 800;
+  letter-spacing: -0.03em; margin: 12px 0 28px;
+}
+.hero-band {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.hero-lead {
+  margin: 0; padding: 36px 40px 40px 0; font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  line-height: 1.18; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
+}
+.home-intro .hero-lead { color: var(--ink); }
+.hero-lead span { color: #a3a29b; }
+.hero-about { padding: 36px 0 36px 32px; border-left: 1px solid var(--line); }
+.hero-about h2 { font-size: .95rem; margin: 0 0 18px; font-weight: 700; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin-bottom: 18px; }
+.stats b { display: block; font-size: 2rem; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+.stats span { font-size: .8rem; color: var(--muted); }
+.hero-about p { margin: 0; font-size: .84rem; color: var(--muted); }
+
+/* 工具格線：細線分隔、線條圖示 */
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 44px 0 14px; }
+.sec-head h2 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+.sec-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+.tool-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+}
+/* 工具卡：線稿圖示置中放大，名稱與說明在下（參考線稿圖示圖的排法） */
+.tool-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  padding: 40px 24px 34px; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; background: transparent; transition: background .15s;
+}
+.tool-card:hover { transform: none; background: var(--card); }
+.tool-icon { width: 84px; height: 84px; margin-bottom: 14px; color: var(--ink); transition: transform .25s; }
+.tool-card:hover .tool-icon { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .tool-card:hover .tool-icon { transform: none; } }
+.tool-icon svg, .diff-tool summary svg { width: 100%; height: 100%; display: block; }
+.tool-name { font-size: 1.02rem; font-weight: 700; }
+.tool-desc { font-size: .82rem; line-height: 1.5; max-width: 22em; }
+
+/* 工具頁 */
+.crumb a { color: var(--muted); }
+.crumb a:hover { color: var(--ink); }
+.tool-kicker { color: var(--muted); font-weight: 600; letter-spacing: .08em; }
+.tool-head { padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+.tool-head h1 { font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 8px; }
+.card { border-radius: var(--radius); }
+.card h2 { font-size: .98rem; }
+.btn { border-radius: 4px; }
+.seg { border-radius: 4px; }
+.total { background: var(--accent); color: #fff; border-radius: var(--radius); }
+.total .label { color: #dfe5d2; }
+.total .value { font-size: 2.1rem; letter-spacing: -0.02em; }
+input[type=text], input[type=number], input[type=date], select, textarea { border-radius: 4px; }
+
+/* 與原版差異區 */
+.diff-home { margin-top: 48px; }
+.diff-home h2 { font-size: 1.35rem; }
+.diff-tool { border-radius: var(--radius); }
+.diff-tool summary { color: var(--ink); font-weight: 700; }
+.diff-tool summary svg { width: 22px; height: 22px; flex: none; }
+
+@media (max-width: 860px) {
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .top-nav { gap: 14px; }
+  .year-badge { display: none; }
+  .hero-title { margin-bottom: 20px; }
+  .hero-band { grid-template-columns: 1fr; }
+  .hero-lead { padding: 26px 0; }
+  .hero-about { padding: 24px 0; border-left: 0; border-top: 1px solid var(--line); }
+  .tool-grid { grid-template-columns: 1fr; }
+}
