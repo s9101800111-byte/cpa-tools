@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>財稅試算工具箱</title>
+<meta name="description" content="公司設立預算、發票、租金扣繳、執行業務所得、營所稅、勞健保、勞務報酬單、公司統編查詢與常用財務小工具。全部在瀏覽器內計算，不上傳資料。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header no-print">
+  <a class="brand" href="#">財稅試算工具箱</a>
+  <span class="year-badge" id="year-badge"></span>
+</header>
+
+<main id="app"></main>
+
+<footer class="site-footer no-print">
+  <p>所有計算都在你的瀏覽器內完成，輸入資料不會上傳（公司統編查詢除外，會向 g0v 公司資料 API 送出查詢字）。</p>
+  <p>試算結果僅供參考，實際金額以主管機關公告與申報結果為準。費率資料版本：<span id="rates-version"></span></p>
+</footer>
+
+<script src="data/rates.js"></script>
+<script src="data/diff.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/taxrules.js"></script>
+<script src="tools/setup_budget.js"></script>
+<script src="tools/invoice.js"></script>
+<script src="tools/rent.js"></script>
+<script src="tools/professional.js"></script>
+<script src="tools/corporate.js"></script>
+<script src="tools/labor.js"></script>
+<script src="tools/payment_slip.js"></script>
+<script src="tools/company_lookup.js"></script>
+<script src="tools/utils.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
